@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta property="og:title" content="2026 기봉이에게 보내는 한마디!" />
+<meta property="og:description" content="응원메시지" />
+<meta property="og:type" content="website" />
+
+  <title>2026 기봉이에게 보내는 한마디!</title>
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --board-bg: #fffdf9;
+      --board-border: #d8c8b4;
+      --tile-bg: #fdf1dc;
+      --tile-bg-alt: #fbe6c8;
+      --tile-border: #c9a97e;
+      --tile-text: #5a3e22;
+      --opened-bg: #efeae2;
+      --opened-border: #d4cabd;
+      --opened-text: #a59888;
+      --accent: #d97736;
+      --shadow: 0 4px 10px rgba(90, 62, 34, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#e6ded2 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #3d3126;
+      min-height: 100vh;
+      padding: 28px 16px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      text-align: center;
+      max-width: 720px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #4a3520;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      color: #7c6752;
+      line-height: 1.5;
+    }
+
+    .top-bar {
+      max-width: 960px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      background: var(--board-bg);
+      border: 1.5px solid var(--board-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #5a3e22;
+    }
+
+    .progress-bar {
+      width: 130px;
+      height: 10px;
+      background: #ece3d6;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e79e54, var(--accent));
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1.5px solid var(--tile-border);
+      background: #fff;
+      color: #5a3e22;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #f9ecda;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #c56628;
+    }
+
+    /* 추억의 뽑기판 그리드 (종이 칸 뜯기 느낌) */
+    .board-frame {
+      max-width: 960px;
+      width: 100%;
+      background: var(--board-bg);
+      border: 3px solid #bfa482;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(74, 53, 32, 0.12), inset 0 0 0 2px #f2e8da;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 760px) {
+      .grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+    }
+
+    .tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border: 2px dashed var(--tile-border);
+      border-radius: 10px;
+      background: linear-gradient(145deg, var(--tile-bg), var(--tile-bg-alt));
+      color: var(--tile-text);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #c9a97e;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s ease;
+      user-select: none;
+    }
+
+    .tile::after {
+      content: "PRESS";
+      font-size: 0.5rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      opacity: 0.45;
+      margin-top: 2px;
+    }
+
+    .tile:hover:not(.opened) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 #c9a97e;
+      background: linear-gradient(145deg, #fff5e2, #fae1bc);
+    }
+
+    .tile:active:not(.opened) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #c9a97e;
+    }
+
+    /* 뜯어진 칸 디자인 */
+    .tile.opened {
+      background: var(--opened-bg);
+      border: 2px solid var(--opened-border);
+      box-shadow: inset 0 3px 6px rgba(90, 62, 34, 0.12);
+      color: var(--opened-text);
+    }
+
+    .tile.opened::after {
+      content: "열림";
+      opacity: 0.7;
+    }
+
+    /* 뜯을 때 살짝 팝 애니메이션 */
+    @keyframes popTear {
+      0% { transform: scale(1); }
+      40% { transform: scale(0.88) rotate(-4deg); }
+      100% { transform: scale(1); }
+    }
+    .tile.tearing {
+      animation: popTear 0.28s ease;
+    }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 31, 18, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #fffdf9;
+      border: 2px solid #d8c8b4;
+      border-radius: 22px;
+      max-width: 720px;
+      width: 94%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 22px 48px rgba(44, 31, 18, 0.28);
+      animation: modalIn 0.22s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: #faf2e6;
+      border-bottom: 1.5px solid #e7dac7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: #7c6752;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-body {
+      padding: 32px 36px 26px;
+      overflow-y: auto;
+      line-height: 1.85;
+      font-size: 1.12rem;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      color: #2f251c;
+    }
+
+    .modal-img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      background: #f5efe6;
+    }
+
+    .scroll-hint {
+      text-align: center;
+      font-size: 0.76rem;
+      color: #9e8a74;
+      padding-bottom: 8px;
+      display: none;
+    }
+
+    .modal-footer {
+      padding: 12px 20px 16px;
+      border-top: 1px solid #efe5d8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: #9a8772;
+    }
+
+    /* 모아보기 리스트 */
+    #collectionModal .modal {
+      max-width: 960px;
+      width: 94%;
+    }
+
+    .collection-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .collection-card {
+      background: #faf6f0;
+      border: 1.5px solid #e3d6c4;
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .collection-card .card-top {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .collection-card .card-text {
+      font-size: 0.96rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      color: #3d3126;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>2026 기봉이에게 보내는 한마디!</h1>
+  </header>
+
+  <div class="top-bar">
+    <div class="progress-wrap">
+      <span id="progressText">0 / 89 열림</span>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn" id="openCollectionBtn">열어본 메시지 모아보기</button>
+      <button class="btn" id="resetBtn">처음부터 다시 뜯기</button>
+    </div>
+  </div>
+
+  <div class="board-frame">
+    <div class="grid" id="boardGrid"></div>
+  </div>
+
+  <!-- 개별 메시지 모달 -->
+  <div class="modal-backdrop" id="msgModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-badge" id="modalBadge">No. 1</span>
+        <button class="close-btn" id="closeMsgModal">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="scroll-hint" id="scrollHint">↓ 아래로 스크롤해서 끝까지 읽어보세요 ↓</div>
+      <div class="modal-footer">
+        <span id="modalDate"></span>
+        <button class="btn btn-primary" id="confirmModalBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모아보기 모달 -->
+  <div class="modal-backdrop" id="collectionModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-badge">열어본 메시지 모음</span>
+        <button class="close-btn" id="closeCollectionModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="collection-list" id="collectionList"></div>
+      </div>
+      <div class="modal-footer">
+        <span id="collectionCount">총 0개</span>
+        <button class="btn btn-primary" id="confirmCollectionBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // [수정 가이드]
+    // 1. 아래 CHEERING_MESSAGES 배열에는 12월 28일~30일 메시지 89개가 들어가 있어요.
+    // 2. webp / gif 사진이 있는 메시지는 해당 항목의 image: "" 안에
+    //    "images/파일명.webp" 또는 "images/파일명.gif" 처럼 경로만 적어주세요!
+    // =========================================================================
+    const CHEERING_MESSAGES = [
+  {
+    "id": 1,
+    "date": "2026-12-30 01:48:54",
+    "text": "마프___    기춘아 올해 너 때문에 감동받은게  한 두번이다  내년엔 10배로 부탁할게 잘한다 잘한다 하니까 더 잘해지는 짜식이 되렴",
+    "image": ""
+  },
+  {
+    "id": 2,
+    "date": "2026-12-29 12:11:51",
+    "text": "조금은 쉬어가도 될 거 같음!!!!",
+    "image": ""
+  },
+  {
+    "id": 3,
+    "date": "2026-12-29 06:59:23",
+    "text": "이런말이 있습니다. \n천재는 노력하는 자를 이길 수 없고, 노력하는 자는 즐기는 자를 이길 수 없다고 합니다.\n2027년에는 노력보단 방송인으로써 즐길 수 있는 최가네 박기봉이 되길 기원해봅니다. \n새로운 스튜디오에서 더 놀아재껴봅시다!!!\n\n최가네의 팬, 최군의 팬, 박기봉의 팬 와따꾸리맨 드림",
+    "image": ""
+  },
+  {
+    "id": 4,
+    "date": "2026-12-29 06:33:57",
+    "text": "2026년 동안 최가네 하느라 수고하셧습니다!! 올해 마무리 잘 하시고 내년에도 최가네 에서 \n화이팅 ~~  했으면 좋겠습니다.^^    -태극기-",
+    "image": ""
+  },
+  {
+    "id": 5,
+    "date": "2026-12-29 05:02:20",
+    "text": "살다 보니깐  마음처럼 되지 않는 날도 있고,\n아무도 알아주지 않는 노력에 지칠 때도 있더라..\n\n그래도 괜찮아!\n조금 느려도 괜찮고,\n잠시 쉬어가도 좋고,\n\n중요한 건 포기하지 않고\n오늘이라는 하루를 묵묵히 살아내고 있다는 것이지 않겠니?\n박기범이 만들어낸 “박기봉이란 스트리머”의 흘린 땀과 노력은 결코 헛되지 않을 거라 믿어.\n\n오늘도 충분히 잘하고 있고, 내일은 오늘보다 조금 더 웃을 수 있기를,\n\n기봉이의 모든 순간을 진심으로 응원한다.^^\n힘내자. 너는 누군가에 소중한 사람이니깐. ❤\n\n시청자로서 응원한다! 너를만난겨울",
+    "image": ""
+  },
+  {
+    "id": 6,
+    "date": "2026-12-29 04:57:02",
+    "text": "기봉!! 아니 기둥!! 요즘 보면 힘든게 보여 휴식이 필요한 부분이야 최가네의 기둥 올해 수고했고 내년에도 화이팅",
+    "image": ""
+  },
+  {
+    "id": 7,
+    "date": "2026-12-29 00:03:14",
+    "text": "올한해 수고많았어요 늘 잘보고 있어요",
+    "image": ""
+  },
+  {
+    "id": 8,
+    "date": "2026-12-28 23:42:58",
+    "text": "2026년 고생많았고 올해 경험으로 내년에 꼬지빈과 함께 더 잘 이끌었으면 좋겠다.\n내년부터는 우리 기봉이가 서초회관이나 쿠니타운 이용하는 큰 컨텐츠 1~2개월마다 \n한번씩 고정 컨텐츠 해보면 좋겠다!",
+    "image": ""
+  },
+  {
+    "id": 9,
+    "date": "2026-12-28 23:35:04",
+    "text": "한해 한해 성장하는 모습 너무 보기 좋고, 마음아파 하고 힘들어 하면 힘이 되주지 못하여 미안하고, 다시보기 보며 같이 웃고 울고 하는 요즘이네, 현생 살기 바빠서 많이 못 챙겨 미안한 마음이야 ! 가깝지만 멀리서 누구보다 응원하고 또 응원한다오! 2027년 또 성장한 박기봉씨를 응원합니다!",
+    "image": ""
+  },
+  {
+    "id": 10,
+    "date": "2026-12-28 23:07:24",
+    "text": "올 한해 고생 정말 많았다\n요즘은 많이 잘 보진 못하지만 리딸하구있단다 너무 앞만보지말고 힘들고 지치면 뒤를 돌아보렴!\n너를 아끼는 최군 멤버들 청자형님들이 계시니 같이 나누자꾸나!\n내년에는 기봉이가 원하는 한해가 되길바랄께 (닉네임 와리가씀)",
+    "image": ""
+  },
+  {
+    "id": 11,
+    "date": "2026-12-28 21:19:48",
+    "text": "잘하고있어",
+    "image": ""
+  },
+  {
+    "id": 12,
+    "date": "2026-12-28 20:10:35",
+    "text": "꼬3이라는 말 계속 듣고계신데 확대 펌프사용해서 당당하게 꼬5로 갑시다",
+    "image": ""
+  },
+  {
+    "id": 13,
+    "date": "2026-12-28 19:31:27",
+    "text": "올 한해 정말 고생했고 늘 한결같이 편안한 모습으로 방송해줘서 고맙고 1번이라는 부담감도 클텐데 새해에는 계획하는일 그리고 하는일 다 잘되서 서로 기분좋게 방송에서 봤으면 좋겠다. 그보다 제일 먼저 건강하고",
+    "image": ""
+  },
+  {
+    "id": 14,
+    "date": "2026-12-28 18:03:47",
+    "text": "열심히 노력하는 우리 기봉이\n힘들때 아무렇지 않은 척했던 날에도, 사실 누구보다 열심히 버티고 있었다는걸 잘 알고 있어요\n지금 이 순간이 힘들다고 해서 앞으로도 계속 힘들지는 않을 거야\n혹시 지금의 널 보며 조급해하고 있다면..\n괜찮아, 조금 느려도 너만의 속도로 가고 있으니까\n비가 와야 무지개를 볼 수 있듯, 고생 뒤에는 반드시 보상 받는 날이 올거야.\n내년에도 화이팅하고 항상 응원한다!",
+    "image": ""
+  },
+  {
+    "id": 15,
+    "date": "2026-12-28 16:24:39",
+    "text": "박기봉 바보 메롱",
+    "image": ""
+  },
+  {
+    "id": 16,
+    "date": "2026-12-28 15:42:13",
+    "text": "박기봉 덕분에 올한해 최가네가 든든했다! 내년도 후년도 될수있음 오래오래 해먹으면서 더 많이 성장했으면 좋겠다~ 허리나 건강 관리 잘하고 추의정석을 보여준 기봉이 덕에 추들이 어느정도 가이드가 될수 있었다고 생각해.앞으로도 화이팅 ! 기봉업 !!! \n-박서아+우기-",
+    "image": ""
+  },
+  {
+    "id": 17,
+    "date": "2026-12-28 15:18:59",
+    "text": "기봉이가 있어서 2026최가네가 무사히 정상궤도에 올랐다고 생각한다 \n넌 아니라고 하겠지만 기봉이가 최가네에 많은 부분을 지탱해준다고 생각하고 있고 그런 기봉이를 응원하는 팬들도 많다는걸 알아줘라 \n2027년엔 조금 더 강박을 내려놓고 조금은 자유로운 기봉이의 모습을 보고싶다\n하고 싶은거 하고 실패도 해보고 그랬으면 좋겠어\n멤버들을 서포트 해주던 박기봉의 모습도 좋았고 조금 더 주도적으로 나아가는 박기봉의 모습도 좋았다 \n멤버들이 모르는거 있으면 앞으로도 많이 도와주고 다같이 최가네를 위해서 재밌게 즐겨줘\n고맙다 기봉아 최가네에 있어줘서 너 자신을 너무 내려치진 말아라\n잘하는건 잘하는거다",
+    "image": ""
+  },
+  {
+    "id": 18,
+    "date": "2026-12-28 14:34:42",
+    "text": "기봉님 일단 먼저 죄송합니다.\n\n미진님? 1월에는 비방 데이트로 꼭 하셔서 1월 중에 드릴쇼로 진지하게 만나기로 시작했다는 좋은 소식 오시길 기원하겠습니다.\n\n두번째 27년에는 본인을 가장 우선 순위하셔서 꼭  새로운 남자 퀸으로 보여주세요.\n항상 화이팅 입니다.\n\n가장 오래된 맴버가 별풍 가장 많이 받는다!?\n멋있잖아요 화이팅",
+    "image": ""
+  },
+  {
+    "id": 19,
+    "date": "2026-12-28 14:23:26",
+    "text": "비비고 할 때가 생각나네 어디선가 나타나던 기봉이 모습이 시간 참 빠르다 지금까지 최가네 해줘서 고맙고 쿠니 옆에 든든히 있어주니 쿠니가 정말 든든해 할거 같아 기봉이 개인방은 자주 못간거 같긴한데  쿠니 방송이나 최가네 방송으로 항상 재미있게 보고있어 \n형인데 말 편하게 해도 되지? 익명이기도 하고ㅎㅎ \n올해 정말 고생했고 내년에도 쿠니와 최가네랑 화이팅 해보자 기봉업! 잔드러잇! 이긴하지만 적당히 마시는 걸로ㅋ 내년엔 더 건강해야지 기봉업!",
+    "image": ""
+  },
+  {
+    "id": 20,
+    "date": "2026-12-28 14:19:02",
+    "text": "안녕하세요. \n제 본방 그리고 가끔 최가네를 보는 시청자입니다.\n제 본방 방장님께서 최가네를 들어가신 후 기봉님을 처음 알게 되었는데요, 처음에는 초면이니 잘 몰랐지만 가면 갈 수록 정말 방송에 미친! 사람이더군요!?\n이 사람이 어디까지 생각하고 있냐!!! 상상조차 하지 못할 정도로 말이에요.\n일명 방미새인 줄 알았으나(사실 맞음) 그 누구보다 사람을 잘 챙기고, 가끔 시계 푸는 따뜻한 사람이란 걸 알았습니다.\n거두절미하고 제가 정말 하고 싶은 말은 저의 본방 방장님 잘 챙겨주셔서 감사하고, 방장님과의 케미도 너무 배꼽 빠지게 재밌게 봤습니다.\n가끔 우울할 때면 아! 그 방송! 너무 재밌었는데, 다시 봐야겠다! 하며 클립이나 캐치를 보곤 합니다.\n\n두서없는 저의 말 봐주셔서 감사합니다! \n2027년에는 조금 더 내려놓을 수 있는 기봉!\n또 건강을 위해서라고 술도 좀 줄이는 기봉!\n저에게 빅재미를 주셔서 감사합니다!\n하고자 하는 길 탄탄대로 기봉! 이시길 바랄게요.",
+    "image": ""
+  },
+  {
+    "id": 21,
+    "date": "2026-12-28 14:05:26",
+    "text": "2026년 수고하셨구요 2027년도 힘내봅시다",
+    "image": ""
+  },
+  {
+    "id": 22,
+    "date": "2026-12-28 14:01:44",
+    "text": "짭새 기봉아 올한해 진짜 수고많았어 앞으로도 최가네랑 대표 그리구 우리 아인이 잘부탁한다 항상 응원하는 너의 의경선배가!",
+    "image": ""
+  },
+  {
+    "id": 23,
+    "date": "2026-12-28 14:00:09",
+    "text": "기봉님 다 좋은데 그만좀 우세요 추 즙짜는거 보기 힘듭니다 남자는 밑으로만 우는겁니다 -익명의봉림자부대",
+    "image": ""
+  },
+  {
+    "id": 24,
+    "date": "2026-12-28 13:58:50",
+    "text": "기봉아 방송 잘 보고있다 항상 열심히하는 모습 좋다 앞으로도 정진하거라 -익명의봉맘",
+    "image": ""
+  },
+  {
+    "id": 25,
+    "date": "2026-12-28 13:54:27",
+    "text": "기봉아, 스튜디오 준비는 잘 되어가니?\n미래를 위해 투자하는 너의 모습을 보며 안쓰러운 마음이 더 많단다. \n\n올해 너랑 이런저런 이야기를 나눴었지. \n네 방송에 대해 고민하는 모습도 참 좋았지만, \n정작 형이 더 오래 기억하는 건 네가 최가네를 그리고 다른 멤버들을 챙기는 모습이더라. \n자기 방송을 위해 쓸 수 있는 시간인데도 힘들어하는 사람들한테 기회를 주고 싶어 했던 너 말이야.\n\n그리고 일본 사진 많이 찍어 오라고 했던 형의 말을 기억하고 한 장 한 장 골라서 올려줬을 때도 참 고마웠다. \n김장할 때는 본인 맡은 양이 제일 적었는데 다른 멤버들 케어하느라 제일 늦게 끝났다는 글에 웃었는데, 가만 생각해 보니 그게 참 기봉이답더라.\n\n기봉아. 그렇게 멤버들의 좋은 순간을 챙겨주는 너를 보면서 형은 한 가지 바라는 게 생겼어. \n이제는 너도 네 인생을 좀 더 많이 챙겼으면 좋겠다. \n다른 사람의 추억에 늘 함께 있어 주는 것도 좋지만, \n네가 행복한 순간에는 네가 그 사진의 한가운데 서 있어야지.\n\n언젠가 네가 형에게 박기봉이라는 사람이 어떤 존재인지 잘 모르겠다고 했던 거 기억나냐?\n\n형한테 넌 방송에서 웃겨야만 최가네 추여야만 내 동생이 아니야. \n대단한 콘텐츠를 해내거나 좋은 성적을 거둬야 자랑스러운 동생도 아니다. 형이 맛있는 거 먹다가 ‘기봉이도 여기 오면 좋아하겠는데’ 하고 문득 떠올리는 동생이고, 힘들어 하는 날에도 방송을 키면 어떻게 해냈나 궁금해서 들여다보게 되는 동생이야.\n살다 보면 네가 열심히 한 만큼 알아주지 않는 날도 있을 거야. 좋은 마음으로 한 행동을 오해하는 사람도 있을 거고, 네 장점을 보며 시기하는 사람이 있을 수도 있겠지. 하지만 그런 사람들의 말 때문에 네가 가진 좋은 것까지 잃어버리지는 않았으면 한다. 너의 가치는 누가 매겨주는 점수로 결정되는 게 아니니까.\n\n형도 살아 보니, 잘될 때 옆에 있는 사람보다 내가 좀 부족하고 힘들 때에도 변함없이 기다려 주는 사람이 참 고맙더라. 기봉업! 사랑한다. 내 동생.",
+    "image": ""
+  },
+  {
+    "id": 26,
+    "date": "2026-12-28 13:46:33",
+    "text": "올 한해도 고생했고 내년에는 더 화이팅 해봅시다~ 기봉업!!!",
+    "image": ""
+  },
+  {
+    "id": 27,
+    "date": "2026-12-28 13:07:54",
+    "text": "방송을 열심히 하는 거는 좋은데 건강도 챙겨 가면서 했으면 좋겠다..팬들 입장에서도 기봉이 포함해서 멤버들이 아픈 건 싫을테니..27년에도 잼난 컨텐츠 기대할게.. - 부산 일개 팬 Berryz카이 -",
+    "image": ""
+  },
+  {
+    "id": 28,
+    "date": "2026-12-28 12:09:56",
+    "text": "고생만앗어요. 내년엔 몸생각좀하고 좀쉬엄쉬엄해요. 최가네서 오래잇어주길… 새해복만이받으시고요",
+    "image": ""
+  },
+  {
+    "id": 29,
+    "date": "2026-12-28 11:55:58",
+    "text": "올 한해 재미있는 방송 보여줘서 고마워요, 올해 고생많이하셨습니다. 내년에 더 고생해야 하는데 담배 적당하게 피고 건강 챙기세요. 기춘님",
+    "image": ""
+  },
+  {
+    "id": 30,
+    "date": "2026-12-28 11:43:00",
+    "text": "항상 열심히 하는모습 대단하다고 생각합니다. 하지만 때로는 본인스스로에게도 휴식을 주시는게 어떨까 싶어요. 멀리서 지켜보는 사람으로서 응원하겠습니다.",
+    "image": ""
+  },
+  {
+    "id": 31,
+    "date": "2026-12-28 11:22:58",
+    "text": "최가네를 빛내는 자랑스러운 박기봉님! 👏 2026년 한 해 정말 수고 많으셨습니다. 기쁨도 어려움도 함께했던 시간들이 더 큰 도약의 밑거름이 되길 바랍니다. 다가오는 2027년에는 건강과 행복이 가득하고, 하시는 모든 일마다 빛나는 성과가 있기를 진심으로 응원합니다. 기봉님, 새해에도 힘차게 파이팅! 🔥❤️",
+    "image": ""
+  },
+  {
+    "id": 32,
+    "date": "2026-12-28 11:09:32",
+    "text": "고맙다는 말부터 전해요 ^^\n예전 두♡♡부터 찌보다는 추 방송을 좋아하고 술먹방 좋아하는 일인 ^^\n작년부터 갑상선암 선고 받고 별거 아니겠지 하고시간이 흘러 11월에 다시 진단결과 전이 소견이 있어 12월에 갑상선 전체제거와 림프절 전이로 내년 1월에는 방사능요오드치료를 하는데 ^^\n기봉이가 '형 잘 치료 될꺼예요!' 라고 한마디 해 주오 ^^\n\n기봉이 잔들어 소리 들을때면 기분 좋아지고 탱봉, 미진씨로 스토리 만들어가는 기봉이 보며 오늘도 웃는다 ^^\n\n내년에는 새로운 스튜디오에서 더 많은 재미와 이야기를 만들어 줄거라 믿으며 기봉업 ~~ 기봉 화이팅 ^^",
+    "image": ""
+  },
+  {
+    "id": 33,
+    "date": "2026-12-28 11:01:05",
+    "text": "웃으며 최가네 모두에게 다가가는 니가 참 좋다.",
+    "image": ""
+  },
+  {
+    "id": 34,
+    "date": "2026-12-28 10:46:49",
+    "text": "'-gowoo98-\n\n기봉이형 2026년 한해 동안 사람 박기범으로 최가네 멤버로 정말 고생 많으셨어요.\n\n형 덕분에 최가네를 보면서 즐거웠고 때로는 안식처처럼 편안했습니다\n\n2027년에는 크루 활동도 좋지만 형 건강도 챙기면서 했으면 좋겠어요 \n\n그래야 오래 오래 최가네와 팬 모두 함께할 수 있으니까요\n\n내년에도 변함없이 시청자로써 응원할게요\n\n기봉이형 화이팅! 최가네 포에버!",
+    "image": ""
+  },
+  {
+    "id": 35,
+    "date": "2026-12-28 10:39:39",
+    "text": "To 박기봉이\n\n올 한해도 고생 많았어.\n내년에도 GB80이랑 봉튜디오로 재밌는 방송 부탁해~\n\nFrom 리쿠스",
+    "image": ""
+  },
+  {
+    "id": 36,
+    "date": "2026-12-28 10:35:24",
+    "text": "요즘 바빠서 잘챙겨보지 못하고 있지만 열심히 하는 항상 보기 좋네. 항상 뒤에서 응원한다! 잔들어잇",
+    "image": ""
+  },
+  {
+    "id": 37,
+    "date": "2026-12-28 10:32:41",
+    "text": "채팅 거이없이 리디오유저 한사람으로써 매번 잘 챙겨보고있어 박기봉 처음 최가네 입사했을때 기뻐서 울었엇지 나도 보고 같이 울었다 기봉! 잘 해오고 있으며 내년에도 잘 하리라 믿어\n내년에도 잟해보자 박기봉! 핼수있다! 햅니다! 박기봉이 햅니다!! 화이팅!",
+    "image": ""
+  },
+  {
+    "id": 38,
+    "date": "2026-12-28 10:24:43",
+    "text": "H태웅 / 진심 가장 고마웠던건 최가네가 시작될떄부터 봤던 팬으로써 다시 달리는 최가네 최군형 옆으로 다시 돌아와준게 가장 고맙고 미안했던거같습니다 분명 기봉이 본인에겐 전 크루였던 멤버도 열혈 형님들도 생각나고 마음이 쓰였을거라고 생각했거든요 그만큼 기봉이는 정이많은 사람이라 어떤선택을하든 저는 괜찮았을거라고 생각했습니다 그런부분까지 고려해서 다시 대동강크루원들과 돌아와준게 너무 고마웠습니다 그리고 그 선택이 올한해 크루 분위기를 보면 틀리지않았구나 라는 생각이 들었습니다 물론 그 선택안에 분명 기봉이 자신은 올한해 시작될때쯤 하고싶었던 컨텐츠나 또는 새롭게 시작된 크루안에서 개인적인 목표가 분명 있었을텐데 그 목표를 이루었는지는 잘모르겠습니다 방송잘하고 방송괴물이기도한 기봉이에겐 많이 아쉬웠을거라고 감히 예상이됩니다 저는 조막손도 중손아 큰손도 아니기에 물질적으로 멤버들이나 최군대표님에게나 크루원들에게나 그리고 기봉이에게도 큰 도움은 못됩니다 다 제가 부족한 탓이겠지만 그래도 보라방송을 좋아해서 봉빡이로 시작해서 마이무를 보다가 어느덧 저도 최군형 방송에 정착을했고 방송을보면서 웃고 위로가되는거같아서 여러모로 너무 고맙더라구여 그 속에 최가네 크루원이며 너무열심히 크루에 이바지해주고있는 인간 박기봉이 어떠한 선택을하든 어떠한 방송을하던 응원하고 자주 재밌게 시청하려고 노력중입니다 그냥 간단하게 다시말하자면 최군형과 그리고 최가네 멤버들과 함께 방송해줘서 개인적으론 너무 고맙습니다 아무튼 그냥 제가 즐겨보는 최가네가 최가네 크루원들이 방송도 잘되고 건강하고 오래오래 다같이 최대한 오래 방송했으면 좋겠습니다 여기저기 주변의 잡소리들도 들리고 보이고하지만  그럴때마다 저도 나쁜유동들이 최가네를 공격할때 괜히 우리 크루원들에게 쪽지로 나쁜말하는건아닐까 거기에 또 멤버들이 흔들리지않을까 그게 가장 걱정되는 부분이더라구여\n내년엔 박기봉이 올해보다 더 건강하게 더 잘되는 나쁜유동들에게도 휘둘리지않는\n단단함을 가진 그런 크루원이 되어서 흔들릴거같은 멤버들도 잘 이끌어주길",
+    "image": ""
+  },
+  {
+    "id": 39,
+    "date": "2026-12-28 10:16:20",
+    "text": "쿠니생일때 보고 이놈 물건이구나 생각했는데, \n최가네에 기둥인 기봉이가 되어줘서 너무 고맙다.\n2026년 너무 수고했고, 2027년도 즐겁게 최가네 하자!\n기봉이 화이팅",
+    "image": ""
+  },
+  {
+    "id": 40,
+    "date": "2026-12-28 10:14:24",
+    "text": "고윤하™ : 2027년 매달 풍 40만개 이상씩 받으세요... 30만개로 어림도 없어요....파비도 다세요... 수수로 70퍼로는 택도 없어요... 80퍼는 되야 세금도 내고 숨을 쉬시니까요....그니까 잔들어 그만하세요(?)",
+    "image": ""
+  },
+  {
+    "id": 41,
+    "date": "2026-12-28 10:11:18",
+    "text": "기봉님 올해 최군과 최가네가 많이 힘들었지만 묵묵히 우리 쿤형 옆에서\n잘 보필해주어 지금 이만큼 최가네가 좋아진거 같습니다.\n내년에도 우리 쿤형 그리고 최가네 잘 부탁합니다.  -큰물-",
+    "image": ""
+  },
+  {
+    "id": 42,
+    "date": "2026-12-28 10:04:37",
+    "text": "잘해왔고 잘하고 있어 더 잘 할거고\n내년엔 더 힘내라 기봉\n3년안에 파비가야지 화이팅!!\n\n술은 조금 줄여야 롱런한다 ㅎㅎ",
+    "image": ""
+  },
+  {
+    "id": 43,
+    "date": "2026-12-28 10:01:39",
+    "text": "1년동안 고생많았다 내년에는 연예점하고 지치지말구 쉬엄쉬엄해-커피",
+    "image": ""
+  },
+  {
+    "id": 44,
+    "date": "2026-12-28 09:56:12",
+    "text": "야이 싯팔려나\n사랑해",
+    "image": ""
+  },
+  {
+    "id": 45,
+    "date": "2026-12-28 09:55:53",
+    "text": "그냥. 기춘이어서. 고마웠다. 별달리. 바라고 원하고. 할게없어. 그냥. 쿤형옆에. 우직하니. 있어준거로 그냥. 고마울 따름이다",
+    "image": ""
+  },
+  {
+    "id": 46,
+    "date": "2026-12-28 09:53:34",
+    "text": "비비고때부터 지금까지 꾸준하게 보이는 열정과 의지 무엇보다 행동으로 실천하는 당신의 추진력에 감탄하곤합니다.\n\n올 한해 너무 고생했고, 힘들었을텐데 며칠 남지않은 연말까지 유종의 미를 거두길 바랍니다.\n새해에는 당신의 모든길이 꽃길이길 바랍니다.\n\n여기까지는 형식적인 진심이었고ㅋ\n기봉아 최가네에서 열심히 해줘서 고맙다\n어디에 속해있어도 방송은 챙겨볼게\n그리고 건강 관리좀 하세요..",
+    "image": ""
+  },
+  {
+    "id": 47,
+    "date": "2026-12-28 09:49:57",
+    "text": "1년동안 고생했다 내년에는 너무 혼자 짊어지려고하지말구 헝들한테도 기대 화이팅",
+    "image": ""
+  },
+  {
+    "id": 48,
+    "date": "2026-12-28 09:47:21",
+    "text": "최가네 입사하고부터 간간히 애드쏘면서 보고있습니다\n한해 고생많으셨고 새해에도 재미있는방송 보고싶네요 채팅은 안치고 보고있어서 ㅋㅋ\n항상 응원합니다  잔~~~들~~~어\n화이팅입니다",
+    "image": ""
+  },
+  {
+    "id": 49,
+    "date": "2026-12-28 09:44:57",
+    "text": "제임스 형이다 최대표말고 또 다른 추를 알게해준 우리 기봉이. 항상 열심히 해줘서 고맙고 늘 눈이오나 비가오나 여는 식당처럼 늘 그자리를 지켜줘서 고마워. 때론 찌들에게 풍선 더 많이 쏜다고 징징도 대지만 이마저도 정겹고 고마워 . 진짜 오래오래 우리 만날수 있으면 좋겠다",
+    "image": ""
+  },
+  {
+    "id": 50,
+    "date": "2026-12-28 09:35:12",
+    "text": "위기후 기회의 장이된 올해 최가네를 균형감있게 헌신의 기둥이 되어준 기봉님 \n아픈 허리로 멋지게 최가네의 믿음맨으로 이끌어준 노력에 감사합니다.\n최가네의 박기봉이여서 더 고마워요      - from. Koon★TV -",
+    "image": ""
+  },
+  {
+    "id": 51,
+    "date": "2026-12-28 09:32:15",
+    "text": "기봉이 묵묵히 쉬는날 없이 달려온 기봉 !! \n항상 애들 방송 잘 챙겨주는 기봉 ~!! \n든든하다~박기봉~ ㅡ잠수대기ㅡ",
+    "image": ""
+  },
+  {
+    "id": 52,
+    "date": "2026-12-28 09:27:55",
+    "text": "[미스터☆공원]:기봉님 2026년에는 정말로 고생하셨구용 \n\n2027년에는 항상 좋은일만 가득하시고 건강도 챙기시길 바랍니다^^\n\n2027년에도 박기봉님 하시는일에 좋은일만 가득하시길 바랍니다요 ㅋㅋ",
+    "image": ""
+  },
+  {
+    "id": 53,
+    "date": "2026-12-28 09:18:21",
+    "text": "쿤★광화문\n최가네를 보면서 함께 웃고 울고 화내면서 함께 지낸 시절이 오래 되었네요~\n나이가 많아 채팅은 거의 안하지만 눈팅으로 항상 응원하고 있으니 건강만 하길 바랍니다.",
+    "image": ""
+  },
+  {
+    "id": 54,
+    "date": "2026-12-28 09:16:25",
+    "text": "올 한해 새벽을 책임져 주느라 고생했고 내년에는 스튜디오도 얻고 하니까 간팔이 폐팔이는 조금만 하고 조금 더 양지(?) 스트리머가 되길 ㅎㅎㅎㅎ \n- 엘피너 -",
+    "image": ""
+  },
+  {
+    "id": 55,
+    "date": "2026-12-28 09:11:12",
+    "text": "2026년도 머리박고 열심히 햇지...\n2027년도 머리박고 열심히 하자...",
+    "image": ""
+  },
+  {
+    "id": 56,
+    "date": "2026-12-28 09:08:16",
+    "text": "최가네에 버팀목이 되어주셔서 감사합니다.",
+    "image": ""
+  },
+  {
+    "id": 57,
+    "date": "2026-12-28 09:06:29",
+    "text": "형님 안녕하세요 저는 쿤☆다크 라고합니다 최가네패인자 쿤형팬이기도합니다. 올해 2026년 고생많으셨어요 방송하는거 간간히 보고그랬는데 너무 재밌었습니다 특히 심슨분장 아주잼나게 봤습니다. ㅋㅋㅋ 앞으로도 최가네에서 더욱더 많은 컨텐츠 해주시길 바라며 개인방송에서도 응원하겠습니다. 화이팅입니다! ~ :)",
+    "image": ""
+  },
+  {
+    "id": 58,
+    "date": "2026-12-28 09:05:10",
+    "text": "술 그만 쳐먹고 감성팔이 적당히 하고 방송해라",
+    "image": ""
+  },
+  {
+    "id": 59,
+    "date": "2026-12-28 09:03:05",
+    "text": "[힐러]\n기봉님 26년 한해 고생 많으셨습니다.\n최가네를 보기 시작한게 올초부터 였는데 남자 멤버들 방중 제일 많이 방문했던곳이\n기봉님 방이 였습니다. 그맠큼 재미있었고 멤버들을 향한 진심과 진정성, 최가네를 향한 애사심이 진심으로 느껴졌기에 계속 방문 했던거 같습니다.\n저는 원래 류지안 방 사람이였습니다. 지안이가 최가네에 들어갔으면 좋겠다고 계속 말했고 이렇게 입사하게 되어 많이 기뻤습니다. 2026년 대단히 고생 많았고 27년에도 26년 못지 않은\n활약을 할거라고 믿어 의심치 않습니다.\n잔들어로 폐팔이 간팔이 고생 많으신데 술은 조금만 줄이시고 건강하게 오래오래 방송했으면 좋겠습니다. 최가네의 기둥 박기봉 화이팅 ~",
+    "image": ""
+  },
+  {
+    "id": 60,
+    "date": "2026-12-28 09:02:09",
+    "text": "기봉!!\n\n올해 1월부터 지금까지 고생했다\n\n내가 누굴 가르칠 사람이 아닌데도 멤버들한테 해야해서 힘들었다는 니 말..\n\n무슨 말인지 너무 알꺼 같아.. 얼마나 맘고생 했을지\n\n그리고 누군가는 너한테 실망할수도 있고 응원할수도 있는거 알지??ㅎㅎ\n\n내년엔 더 컨텐츠도 하고 스튜디오도 만들고 여친도 만들고 봉맘도 만들...ㅇㅊㅊ\n\n사고는 치지 말고 건강하고 \n\n내년엔 술마시면서 딥해지는 방송보단\n\n웃으면서 볼수 있는 방송을 더 볼수있으면 좋겠다\n\n\n\n제발 오래보자 \n\n평생 최가네안에서 보자는건 아니고 그래도 어느정도 오래 최가네에서 보라 하는 기춘이를 보고싶다\n\n아.. 빛의 탱봉단으로써 하나 말하자면 \n\n탱봉 비지니스는 어쩌다 한번 해줘라 뇌빼고 보기 좋은 방송이다\n\n여튼 27년도 잘 부탁혀~\n\n\n-성식이형-",
+    "image": ""
+  },
+  {
+    "id": 61,
+    "date": "2026-12-28 09:01:59",
+    "text": "올해에 찌들의 서포터 위주로 움직였다면 내년에는 호스트로서 다양한 컨텐츠를 짜서 보여주세요 추가 운전해주고 카메라 잡아주고 애들꺼 게스트로 참여만하고 언제까지 그럴거에요 \n갠방서 할거 없으면 또 스카우트로 시간 떼우고..이건 모든 추 해당입니다\n\n이제는 추들 서포트만 하라는게 아니에요 그건 찌들도 누구나 다 할 수 있는 겁니다 추끼리 컨텐츠 경쟁을 하세요 대표님이 항상 하는말인데 혼날때만 처음에 하는척 하고 또 시간 지나면 안하고 추라면 한달에 최소 정말 못해도 1번이라도 메인홀에서 컨텐츠 하는 추라는 걸 보여줬으면 좋겠네요\n\n변화 된 추 기대해볼게요?",
+    "image": ""
+  },
+  {
+    "id": 62,
+    "date": "2026-12-28 08:58:10",
+    "text": "스튜디오 마련한 거 gb80(기봉 80) 뽑은 것도 다시 한번 축하하고, 올 한 해도 진짜 고생 많았다! 다가오는 2027년 정미년에는 그동안 구상하고 미뤄왔던 일들 다 별 탈 없이 순조롭게 해내길 바란다. 건강 꼭 챙기면서 앞으로도 행복하게 방송하는 기봉이 되길~ 기봉이  ㅎㅇㅌ!! 잔드러엇!!🍻",
+    "image": ""
+  },
+  {
+    "id": 63,
+    "date": "2026-12-28 08:53:01",
+    "text": "☆북극성:작년5월 비비고를 시작으로 1년7개월이란 시간이 흐르면서 박기봉이란 사람이 성장해 나가는 모습을 보면서 흐뭇한 미소가 지어지드라구요.항상 최가네를 위해 발벗고 나서며 들어온지 얼마되지않는 신입들을 챙기고 케어해나가는 모습들은 왠지 뿌듯한 마음까지 느껴졌습니다.어쩔때는 케어되지 않고떠나는 사람들을보며 한숨을 내쉬는 모습도 보았읍니다.비록 채팅도 잘치지않고 짠풍도 쏘지않는 먼발치에서 바라만보는 저지만 기봉씨에게 한마디 해주고 싶은 말은...\n당신은 정말~\n잘했고~\n잘하고 있고~\n잘할꺼야~\n2027년도 항상건강하시고 최가네의 등불이\n되어 주시길 바랍니다.\n-언제나 묵묵히 당신을 응원하는 한명의팬이-",
+    "image": ""
+  },
+  {
+    "id": 64,
+    "date": "2026-12-28 08:50:56",
+    "text": "벌려놓은게 있어서 쉬는게 쉽지 않겠지만 더 길게 달리기 위해선 좀 쉴 필요가 있어보여..\n하루씩은 좀 쉬어라..",
+    "image": ""
+  },
+  {
+    "id": 65,
+    "date": "2026-12-28 08:42:39",
+    "text": "올 한해 고생많았다.네가 최가네에 있어서 힘이 많이 된다. 항상 열심히하는게 다른 멤버에게 귀감이 되는 너라서 자랑스럽다.그렇다고 무리하지는 말고 길게 보는 기봉이가 되자 고맙다",
+    "image": ""
+  },
+  {
+    "id": 66,
+    "date": "2026-12-28 08:42:29",
+    "text": "올한해 고생했고 내년도 힘차게 가자\n근데 ㅅㅅ 데이트는 언제?\n-와인-",
+    "image": ""
+  },
+  {
+    "id": 67,
+    "date": "2026-12-28 08:42:12",
+    "text": "사실은 박기봉같은 남자를 기다렸.. 은 구라입니다 그만큼 기봉이형을 굉장히 존경하고\n늘 감사한 마음이 있습니다\n\n기봉이형에게 26년도는 정말 다사다난하고\n벅찬 한해였을거라는 생각이 드는데요\n\n기존 멤버의 자리를 지키고\n봉카우터와 멤버들 서포터를 자처하고\n때로는 수많은 시련?과 멤버교체에\n정신없이 바쁘게 보내셨을거라 생각합니다\n\n추는 늘 더 고생해야하고\n더 뛰고 지치면 안되고\n더 노력해야 하는 모습을 볼때마다\n\n당연히 추니까\n남자니까 더 냉정한 시선으로 바라보는 건 어쩔수 없다지만\n\n이번에 대표님과 여행때 쿤형에게 안겨 울던 모습을 잊을수가 없습니다\n\n저도 그 방송보면서 울컥했으니까요\n\n그동안의 고생이 확 와닿는 느낌이었거든요\n\n기봉이형\n좀 쉬어가라는 말은 안할게요\n솔직히 더 달려줬으면 좋겠어요\n\n근데 딱 하나 마음의 짐이나 응어리가 조금이라도 있다면 대표님과 멤버들에게 \n의지도하고 기댈수 있는 사람이 됐으면하고\n이번에 은빈이 누나한테\n짐을 나누고 덜어낸것처럼\n\n표현도 더 많이하고\n행복방속 가득하셨으면 좋겠습니다\n\n형이 늘 아프지 않고 건강하게 \n하고싶은 방송 오래했으면 합니다\n\n그리고 내년에는 꼭 소중한 인연이 찾아오기를 간절히 기대해 봅니다\n\n열정넘치는 모습 존경하고\n크루의 버팀목과 지미집이 되어주셔서 감사합니다\n\n기봉업 👍",
+    "image": ""
+  },
+  {
+    "id": 68,
+    "date": "2026-12-28 08:41:09",
+    "text": "기봉아\n26년한해 조금남았지만\n잘 마무리하고\n26년한해. 수고했다!\n다가오는 27년도엔\n새로운 스튜디오로 무엇이든\n그것을 발판삼아 뭐든 도전의 도약이 되길\n늘 응원해\n ㅡ기봉이를 응원하고 누구라고 밝히긴 그런 사람이..",
+    "image": ""
+  },
+  {
+    "id": 69,
+    "date": "2026-12-28 08:35:50",
+    "text": "올한해 엄청 열심히 달린 기봉 고생많앗습니다\n내년에도 좋은 방송 부탁드리며 건강도 좀 챙기고요~ ㅎㅎ",
+    "image": ""
+  },
+  {
+    "id": 70,
+    "date": "2026-12-28 08:33:37",
+    "text": "쿤☆페르시아\n2026년 최가네 추로써 대표님 보필하면서 열심히 해주셔서 감사합니다.\n2027년에도 사고 없이 무난하게 더욱더 발전해서 성공하는 스트리머가 되면 좋겠습니다.\n최가네 소속 스트리머 박기봉 화이팅~!!",
+    "image": ""
+  },
+  {
+    "id": 71,
+    "date": "2026-12-28 08:32:36",
+    "text": "올한해 수고했다 내년도 부탁한다 추가 든든하게 버텨줘야한다 화이팅!!",
+    "image": ""
+  },
+  {
+    "id": 72,
+    "date": "2026-12-28 08:32:00",
+    "text": "쿤 재영입니다  기봉님 진짜루 어제랑 편지쓰셨을때 같이 울었어요ㅠ\n1월 최가네가 끝이네. 모하지 생각했는데\n대동강크루 기봉님 다시 들어오셔서 좋았습니다\n요즘 퇴근하구 최가네 방송보는게 힐링이네요\n조막손이지만 조금씩 도움드릴게요\n매번감사합니다 기봉님 기쁨을주셔서^^\n2026년 마물이 잘하시구 \n2027년은 미진씨랑 잘되시길ㅋㅋ",
+    "image": ""
+  },
+  {
+    "id": 73,
+    "date": "2026-12-28 08:31:02",
+    "text": "최  가네의 든든한 추~~\n가  끔? 이지만 짜안한 기봉이   우리 최군옆에서 많이도와주고 열심히 해줘서 고맙다!\n네  마음을 다 알진 못하겠지만  알게모르게 힘든점도 많을테고\n화  려한 스포트라이트도 못받지만  묵묵히 잘견뎌줘서  고맙고 \n이  짠아 근데 기봉이가 그랫지?  추는 그런거라고ㅋㅋㅋ다시 한번 화이\n팅  어쩌겠니? 우리 추는 여캠할순없자나?\n난  그렇게 생각해  추는  마빡에  피가 나도 부딪히고 그러면서  살아남는거라고 ^^\n유  일하게  한결같은 기봉아 \n령  광이야 널 알게되서  27년에도 우리 쿠니 잘부탁한다!",
+    "image": ""
+  },
+  {
+    "id": 74,
+    "date": "2026-12-28 08:29:27",
+    "text": "거봉님 26년도 고생하셨어연 건강 조심하시구연 \n조용히 보는 청자가 퉤이!",
+    "image": ""
+  },
+  {
+    "id": 75,
+    "date": "2026-12-28 08:27:01",
+    "text": "눈치보지말고 그냥 하십쇼 저스트 두 잇 cex맨\n-촉촉-",
+    "image": ""
+  },
+  {
+    "id": 76,
+    "date": "2026-12-28 08:25:36",
+    "text": "1년동안 폭주기관차처럼 열심히 달려온 기봉님!!!\n\n1년 365일 달려오면서 쉼표는 몇개 찍지 않으면서 열심히 달려 오신 기봉님\n\n고생하셨습니다.\n\n2027년에는 365일의 마라톤 속에 기봉님의 쉼터 단 몇일이라도 가지셨으면 \n\n좋겠습니다 \n\n최가네 가장 오래되었구 모범이 되고 있는 기봉님\n\n2027년도 화이팅 하시길 바라겠습니다!!!!",
+    "image": ""
+  },
+  {
+    "id": 77,
+    "date": "2026-12-28 08:24:41",
+    "text": "한 문장으로 말할께요.\n최군형오른팔 박기봉",
+    "image": ""
+  },
+  {
+    "id": 78,
+    "date": "2026-12-28 08:24:19",
+    "text": "기봉아 형이다\n\n2026년 수고 많았다.\n\n작년에 이어서 올 해도 쓰게 되는구나\n\n작년에 이상한 친구들이랑 어울려서 너가 욕 먹는거 싫다고 했는데 이번년도는 좋은 친구들이랑 지내서 보기좋구나\n\n솔직히 이번년도 끝나면 최가네 나갈줄 알았는데 스튜디오 오픈도하고 적극적으로 하는것 같아서 너무 좋다. 제발 독립준비만 아니길 바래본다.\n\n2027년에는 고정비도 늘어났는데 돈 많이 벌고 시청자도 많이 봤으면 좋겠다.\n\n새벽 잔들어방송은 이젠 잘 안먹히는것 같다. 오전시간대 노려보자. 오전에 멤버들도 자주 부르고하자. 언제까지 기집애들 뒤치닥거리 할꺼냐? 이젠 최가네 2인자인만큼 여자애들도 부려먹자.\n\n수고해라\n\n-기봉이다 보다 1살 어린 형이-",
+    "image": ""
+  },
+  {
+    "id": 79,
+    "date": "2026-12-28 08:22:45",
+    "text": "커서 봉기박형처럼 되고싶어요.\n내년에도 지치지 않는 방송 부탁드립니다.",
+    "image": ""
+  },
+  {
+    "id": 80,
+    "date": "2026-12-28 08:19:39",
+    "text": "항상 열심히 하는 기봉이 칭찬해 방송이든 현실이든 널챙기는 새해가 됐으면 좋겠다",
+    "image": ""
+  },
+  {
+    "id": 81,
+    "date": "2026-12-28 08:19:02",
+    "text": "형님 아프지마시고  최가네에있어주셔서감사합니다 내년에도잘부탁드립니다. 2026고생하셨습니다 - 주파",
+    "image": ""
+  },
+  {
+    "id": 82,
+    "date": "2026-12-28 08:18:34",
+    "text": "항상 재밌는 방송을 보여주셔서 감사합니다.\n덕분에 최가네 방송 재밌게 보고 있습니다.\n내년에는 스트리머 박기봉 말고 인간 박기범도 챙겼으면 좋겠어요..... (클립부자)",
+    "image": ""
+  },
+  {
+    "id": 83,
+    "date": "2026-12-28 08:18:07",
+    "text": "최가네 있어주어서 고맙고 계속 지금모습처럼 변하지말고 지금 모습  그대로 있어주면 고마울거 같아요 내년세도 화이팅해요",
+    "image": ""
+  },
+  {
+    "id": 84,
+    "date": "2026-12-28 08:17:47",
+    "text": "너의 일년을 응원했다 그리고 다시 일년을 응원할께 ㅎㅎ",
+    "image": ""
+  },
+  {
+    "id": 85,
+    "date": "2026-12-28 08:17:38",
+    "text": "2026년에 고생이 많으셨습니다 2027년에는 항상 건강하시고 행복한 하루 보내세요",
+    "image": ""
+  },
+  {
+    "id": 86,
+    "date": "2026-12-28 08:16:58",
+    "text": "축하드립니다",
+    "image": ""
+  },
+  {
+    "id": 87,
+    "date": "2026-12-28 07:34:10",
+    "text": "익명 \n새로시작한 최가네의 한 기둥이 되어줘서 고맙습니다\n\n바라는점 한가지 27년 기봉은 26년 기봉보다\n\n한단계 더 스트리머로 업그레이드되면 좋겠습니다\n\n최가네 새멤버 구하는것도 당연히 좋은데\n\n좀 더 욕심를 내서 컨텐츠 적으로 풍성했으면 좋겠습니다\n\n27년에도 최가네에서의 활약을 기대합니다",
+    "image": ""
+  },
+  {
+    "id": 88,
+    "date": "2026-12-28 07:23:32",
+    "text": "최가네  청용 이올시다.\n올해 한해 최가네  크루원중 넘버 1 이라\n애들 챙겨 주고 열심히유닛과  스카우트 도  하고 이제는  스튜디오  계약까지 .  2027년은 기봉이 하고 싶은것 다하고  옆에서 쿤형 많이 도와주고  재미있게 2027년도             시청할께 !! 최가네  크루원 넘버1 박기봉 \n2027년도 화이팅!!!!!!!!!!",
+    "image": ""
+  },
+  {
+    "id": 89,
+    "date": "2026-12-28 07:07:01",
+    "text": "기춘아 중요한 시점마다 니사람 내사람 없지만 그 사람들 아껴주고 화도내주고 챙겨줘서 고맙다",
+    "image": ""
+  }
+];
+
+    const TOTAL_COUNT = CHEERING_MESSAGES.length;
+    const STORAGE_KEY_ORDER = "cheering_board_shuffle_v1";
+    const STORAGE_KEY_OPENED = "cheering_board_opened_v1";
+
+    // Fisher-Yates 셔플 (CSV 순서와 완전히 무관하게 섞어주는 알고리즘)
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 각 칸 번호(0 ~ TOTAL_COUNT-1)에 어떤 메시지 인덱스가 매칭될지 저장/불러오기
+    function loadOrCreateOrder() {
+      const saved = localStorage.getItem(STORAGE_KEY_ORDER);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === TOTAL_COUNT) return parsed;
+        } catch (e) {}
+      }
+      const indices = Array.from({ length: TOTAL_COUNT }, (_, i) => i);
+      const shuffled = shuffleArray(indices);
+      localStorage.setItem(STORAGE_KEY_ORDER, JSON.stringify(shuffled));
+      return shuffled;
+    }
+
+    function loadOpenedSet() {
+      const saved = localStorage.getItem(STORAGE_KEY_OPENED);
+      if (saved) {
+        try {
+          return new Set(JSON.parse(saved));
+        } catch (e) {}
+      }
+      return new Set();
+    }
+
+    let shuffledOrder = loadOrCreateOrder();
+    let openedSlots = loadOpenedSet();
+
+    const boardGrid = document.getElementById("boardGrid");
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+
+    function updateProgress() {
+      const openedCount = openedSlots.size;
+      progressText.textContent = `${openedCount} / ${TOTAL_COUNT} 열림`;
+      progressFill.style.width = `${(openedCount / TOTAL_COUNT) * 100}%`;
+    }
+
+    function renderBoard() {
+      boardGrid.innerHTML = "";
+      for (let slotIndex = 0; slotIndex < TOTAL_COUNT; slotIndex++) {
+        const btn = document.createElement("button");
+        btn.className = "tile";
+        if (openedSlots.has(slotIndex)) {
+          btn.classList.add("opened");
+        }
+        btn.textContent = slotIndex + 1;
+        btn.addEventListener("click", () => handleTileClick(slotIndex, btn));
+        boardGrid.appendChild(btn);
+      }
+      updateProgress();
+    }
+
+    function handleTileClick(slotIndex, btnEl) {
+      const isFirstOpen = !openedSlots.has(slotIndex);
+      if (isFirstOpen) {
+        btnEl.classList.add("tearing");
+        openedSlots.add(slotIndex);
+        localStorage.setItem(STORAGE_KEY_OPENED, JSON.stringify([...openedSlots]));
+        setTimeout(() => {
+          btnEl.classList.remove("tearing");
+          btnEl.classList.add("opened");
+          updateProgress();
+        }, 220);
+      }
+
+      // 사용자가 누른 칸 번호(slotIndex)에 랜덤 매칭된 메시지를 꺼내옴
+      const msgIndex = shuffledOrder[slotIndex];
+      const msg = CHEERING_MESSAGES[msgIndex];
+      openMessageModal(slotIndex + 1, msg);
+    }
+
+    const msgModal = document.getElementById("msgModal");
+    const modalBadge = document.getElementById("modalBadge");
+    const modalBody = document.getElementById("modalBody");
+    const modalDate = document.getElementById("modalDate");
+    const scrollHint = document.getElementById("scrollHint");
+
+    function openMessageModal(slotNumber, msg) {
+      modalBadge.textContent = `${slotNumber}번 칸의 메시지`;
+      modalBody.innerHTML = "";
+
+      if (msg.image && msg.image.trim() !== "") {
+        const img = document.createElement("img");
+        img.src = msg.image;
+        img.alt = "첨부 이미지";
+        img.className = "modal-img";
+        modalBody.appendChild(img);
+      }
+
+      const textNode = document.createElement("div");
+      textNode.textContent = msg.text;
+      modalBody.appendChild(textNode);
+
+      modalDate.textContent = msg.date ? `작성일: ${msg.date}` : "";
+      msgModal.classList.add("active");
+      modalBody.scrollTop = 0;
+
+      // 긴 메시지 스크롤 안내 표시
+      setTimeout(() => {
+        scrollHint.style.display = modalBody.scrollHeight > modalBody.clientHeight + 8 ? "block" : "none";
+      }, 30);
+    }
+
+    function closeMsgModal() {
+      msgModal.classList.remove("active");
+    }
+
+    document.getElementById("closeMsgModal").addEventListener("click", closeMsgModal);
+    document.getElementById("confirmModalBtn").addEventListener("click", closeMsgModal);
+    msgModal.addEventListener("click", (e) => {
+      if (e.target === msgModal) closeMsgModal();
+    });
+
+    // 모아보기
+    const collectionModal = document.getElementById("collectionModal");
+    const collectionList = document.getElementById("collectionList");
+    const collectionCount = document.getElementById("collectionCount");
+
+    document.getElementById("openCollectionBtn").addEventListener("click", () => {
+      collectionList.innerHTML = "";
+      const sortedSlots = [...openedSlots].sort((a, b) => a - b);
+      collectionCount.textContent = `총 ${sortedSlots.length}개`;
+
+      if (sortedSlots.length === 0) {
+        collectionList.innerHTML = "<p style='text-align:center;color:#9e8a74;padding:24px 0;'>아직 열어본 칸이 없어요. 번호를 눌러 메시지를 확인해보세요!</p>";
+      } else {
+        sortedSlots.forEach((slotIdx) => {
+          const msg = CHEERING_MESSAGES[shuffledOrder[slotIdx]];
+          const card = document.createElement("div");
+          card.className = "collection-card";
+          const imgHtml = msg.image ? `<img src="${msg.image}" style="max-width:100%;max-height:140px;border-radius:8px;margin-bottom:8px;display:block;">` : "";
+          card.innerHTML = `
+            <div class="card-top">${slotIdx + 1}번 칸</div>
+            ${imgHtml}
+            <div class="card-text"></div>
+          `;
+          card.querySelector(".card-text").textContent = msg.text;
+          collectionList.appendChild(card);
+        });
+      }
+      collectionModal.classList.add("active");
+    });
+
+    function closeCollectionModal() {
+      collectionModal.classList.remove("active");
+    }
+
+    document.getElementById("closeCollectionModal").addEventListener("click", closeCollectionModal);
+    document.getElementById("confirmCollectionBtn").addEventListener("click", closeCollectionModal);
+    collectionModal.addEventListener("click", (e) => {
+      if (e.target === collectionModal) closeCollectionModal();
+    });
+
+    // 처음부터 다시 뜯기 (순서도 완전히 새로 랜덤 셔플!)
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("열어본 기록을 지우고 모든 칸을 새로 섞어서 다시 시작할까요?")) {
+        localStorage.removeItem(STORAGE_KEY_OPENED);
+        localStorage.removeItem(STORAGE_KEY_ORDER);
+        openedSlots = new Set();
+        shuffledOrder = loadOrCreateOrder();
+        renderBoard();
+      }
+    });
+
+    renderBoard();
+  </script>
+</body>
+</html>
